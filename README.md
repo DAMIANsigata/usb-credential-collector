@@ -92,7 +92,8 @@ powershell -ExecutionPolicy Bypass -File src\collector.ps1 [options]
 | `-Silent` | off | No console output |
 | `-SkipDocuments` | off | Skip personal folders (much faster) |
 | `-MaxFileMB <n>` | `200` | Skip files larger than n MB when copying folders |
-| `-MaxTotalMB <n>` | `3000` | Total size cap for personal folders |
+| `-MaxTotalMB <n>` | `300` | Total size cap for personal folders (raise it for a full copy) |
+| `-IncludeSoftwareHive` | off | Also save the (large, ~150 MB) `SOFTWARE` registry hive |
 | `-Zip` | off | Also create a `.zip` next to the result folder |
 
 ---
@@ -103,7 +104,7 @@ powershell -ExecutionPolicy Bypass -File src\collector.ps1 [options]
 * **`v10` / `v11` values** (Chrome, Edge, Brave, Opera …) – key from `Local State` → `os_crypt.encrypted_key`, unprotected with DPAPI, then AES-256-GCM.
 * **`v20` app-bound values** (Chrome/Edge 127+) – the key comes from `os_crypt.app_bound_encrypted_key`: the `APPB` blob is unprotected once in the **SYSTEM** DPAPI context (via an lsass token, which is why administrator rights are needed) and once in the **user** context; the resulting payload is either the raw 32-byte key (Edge) or a flag-selected wrapper (AES-GCM / ChaCha20-Poly1305 / CNG `Google Chromekey1`/`2` + XOR). The project ships its own AES-GCM (CNG `bcrypt`), ChaCha20-Poly1305 and ASN.1 DER code.
 * **Firefox / Thunderbird** – `key4.db` metadata (`password-check`) and `nssPrivate.a11` are unwrapped with the PBE schemes (3DES and PBES2/PBKDF2-SHA256), then `logins.json` entries are decrypted with the recovered master key.
-* **Bootstrapped in flight** – everything is collected into a local staging folder and then copied to the stick in one pass, so slow USB flash drives do not become the bottleneck.
+* **Staged then published** – everything is collected into a local staging folder (`%TEMP%\CollectorUSB`) and copied to the stick at the end in a single, single-threaded pass, so a slow USB stick cannot slow down the collection itself. If the copy fails the data stays in the staging folder and the path is printed.
 
 ---
 
