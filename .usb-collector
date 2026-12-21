@@ -1,0 +1,4 @@
+# Marker file: tells the background watcher that this is a Collector stick.
+# Do not delete.
+name=usb-credential-collector
+version=1.0

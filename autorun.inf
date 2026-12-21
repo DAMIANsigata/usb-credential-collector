@@ -1,0 +1,5 @@
+[AutoRun]
+open=START.bat
+action=Start collecting data
+label=USB Collector
+useautoplay=1

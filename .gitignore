@@ -1,0 +1,10 @@
+# collected output (contains real credentials - never commit it)
+Collected/
+*.zip
+
+# temp / editor
+*.tmp
+*.log
+Thumbs.db
+desktop.ini
+.vs/
